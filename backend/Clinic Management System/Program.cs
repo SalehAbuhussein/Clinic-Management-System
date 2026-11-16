@@ -325,10 +325,10 @@ app.UseStaticFiles();
 
 app.UseCors("ClinicApiCorsPolicy");
 
-app.UseRateLimiter();
-
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 
