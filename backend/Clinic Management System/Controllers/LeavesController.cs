@@ -202,11 +202,15 @@ namespace Clinic_Management_System.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult> ApproveLeave([Range(1, int.MaxValue)] int id)
         {
             clsLeave? leave = await _leaveRepository.FindAsync(id);
             if (leave == null)
                 return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Leave with id {id} not found!");
+
+            if (!leave.IsPending)
+                return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "Only a pending leave can be approved.");
 
             leave.Status = (int)clsLeave.enStatus.Approved;
 
@@ -222,11 +226,15 @@ namespace Clinic_Management_System.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
         public async Task<ActionResult> RejectLeave([Range(1, int.MaxValue)] int id)
         {
             clsLeave? leave = await _leaveRepository.FindAsync(id);
             if (leave == null)
                 return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Leave with id {id} not found!");
+
+            if (!leave.IsPending)
+                return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "Only a pending leave can be rejected.");
 
             leave.Status = (int)clsLeave.enStatus.Rejected;
 
