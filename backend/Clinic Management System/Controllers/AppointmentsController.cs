@@ -254,6 +254,9 @@ namespace Clinic_Management_System.Controllers
 
             if (timeWindowChanged)
             {
+                if (!appointment.IsScheduled())
+                    return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: $"Only a scheduled appointment can be rescheduled. This one is {appointment.StatusText.ToLowerInvariant()}.");
+
                 if (newStart < DateTimeOffset.UtcNow)
                     return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "An appointment cannot be rescheduled into the past.");
 
