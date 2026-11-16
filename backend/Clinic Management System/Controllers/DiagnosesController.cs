@@ -3,6 +3,7 @@ using Clinic_Business.Interfaces;
 using Clinic_Management_System.DTOs.Models.Diagnoses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 
 namespace Clinic_Management_System.Controllers
@@ -17,15 +18,18 @@ namespace Clinic_Management_System.Controllers
         private readonly IVisitRepository _visitRepository;
         private readonly IDiagnosisRepository _diagnosisRepository;
         private readonly IAuthorizationService _authorizationService;
+        private readonly ILogger<DiagnosesController> _logger;
 
         public DiagnosesController(
             IVisitRepository visitRepository, 
             IDiagnosisRepository diagnosisRepository,
-            IAuthorizationService authorizationService)
+            IAuthorizationService authorizationService,
+            ILogger<DiagnosesController> logger)
         {
             _visitRepository = visitRepository;
             _diagnosisRepository = diagnosisRepository;
             _authorizationService = authorizationService;
+            _logger = logger;
         }
 
         [Authorize(Roles = "Admin,Staff,Doctor")]
@@ -87,14 +91,23 @@ namespace Clinic_Management_System.Controllers
             diagnosis.Diagnosis = createDiagnosesDTO.Diagnosis;
             diagnosis.Notes = createDiagnosesDTO.Notes;
 
-            if (await diagnosis.CreateAsync())
-                return CreatedAtRoute("GetVisitDiagnosis", new { visitId },
-                    new DiagnosisDTO
-                    {
-                        DiagnosisID = diagnosis.DiagnosesID ?? 0,
-                        Diagnosis = diagnosis.Diagnosis,
-                        Notes = diagnosis.Notes
-                    });
+            try
+            {
+                if (await diagnosis.CreateAsync())
+                    return CreatedAtRoute("GetVisitDiagnosis", new { visitId },
+                        new DiagnosisDTO
+                        {
+                            DiagnosisID = diagnosis.DiagnosesID ?? 0,
+                            Diagnosis = diagnosis.Diagnosis,
+                            Notes = diagnosis.Notes
+                        });
+            }
+            catch (SqlException exception) when (exception.Number is 2627 or 2601)
+            {
+                _logger.LogWarning(exception, "A second diagnosis raced past the guard for visit {VisitID}; the unique index refused it", visitId);
+
+                return Problem(statusCode: StatusCodes.Status409Conflict, detail: $"Visit {visitId} already has a diagnosis");
+            }
 
             return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "The diagnosis could not be saved. Check the diagnosis text.");
         }
