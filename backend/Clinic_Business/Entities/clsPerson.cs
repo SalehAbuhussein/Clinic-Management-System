@@ -19,7 +19,10 @@ namespace Clinic_Business.Entities
         {
             get
             {
-                return DateOnly.FromDateTime(DateTime.Today).Year - DateOfBirth.Year;
+                DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+                int years = today.Year - DateOfBirth.Year;
+
+                return DateOfBirth > today.AddYears(-years) ? years - 1 : years;
             }
         }
         public string Fullname {

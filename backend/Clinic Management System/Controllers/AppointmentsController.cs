@@ -346,7 +346,7 @@ namespace Clinic_Management_System.Controllers
             if (from > to)
                 return Problem(statusCode: StatusCodes.Status400BadRequest, detail: "The start of the range must be on or before its end.");
 
-            PagedResult<clsAppointment.DoctorSchedule> schedulesPage = await clsAppointment.FindDoctorSchedulesAsync(doctorId, from, to, page, perPage);
+            PagedResult<clsAppointment.DoctorSchedule> schedulesPage = await _appointmentRepository.FindDoctorSchedulesAsync(doctorId, from, to, page, perPage);
 
             List<AppointmentScheduleDTO> schedulesList = schedulesPage.Items
                 .Select(schedule => new AppointmentScheduleDTO

@@ -21,7 +21,6 @@ namespace Clinic_Management_System.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly JwtOptions _jwt;
         private readonly IUserRepository _userRepository;
         private readonly IAuditRepository _auditRepository;
         private readonly ILogger<AuthController> _logger;
@@ -32,13 +31,11 @@ namespace Clinic_Management_System.Controllers
         public AuthController(
             IUserRepository userRepository,
             IAuditRepository auditRepository,
-            IOptions<JwtOptions> jwtOptions, 
             ILogger<AuthController> logger,
             ITokenService tokenService
         )
         {
             _userRepository = userRepository;
-            _jwt = jwtOptions.Value;
             _logger = logger;
             _auditRepository = auditRepository;
             _tokenService = tokenService;
