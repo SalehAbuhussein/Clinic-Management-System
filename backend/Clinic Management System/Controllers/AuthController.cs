@@ -282,7 +282,7 @@ namespace Clinic_Management_System.Controllers
             user.RefreshTokenExpiresAt = null;
             user.RefreshTokenRevokedAt = DateTimeOffset.UtcNow;
 
-            if (await user.UpdateAsync([auditRow]))
+            if (await user.UpdatePasswordAsync([auditRow]))
                 return NoContent();
 
             return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "The password could not be saved.");

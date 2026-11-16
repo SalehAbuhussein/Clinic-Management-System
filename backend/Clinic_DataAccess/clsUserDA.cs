@@ -273,14 +273,6 @@ namespace Clinic_DataAccess
             return true;
         }
 
-        /// <summary>
-        /// Writes only the three refresh-token columns.
-        ///
-        /// Signing in does not change a role, an email or an active flag, and the
-        /// full UpdateAsync writes all of them from whatever the caller read a
-        /// moment earlier. An admin who deactivates an account while its owner is
-        /// logging in would have that undone by the login's own stale copy.
-        /// </summary>
         public static async Task<bool> UpdateSessionAsync(
             int? id,
             string? refreshTokenHash,
@@ -309,6 +301,59 @@ namespace Clinic_DataAccess
                     using (SqlCommand command = new SqlCommand(query, connection, transaction))
                     {
                         command.Parameters.AddWithValue("@UserID", id);
+                        command.Parameters.AddWithValue("@RefreshTokenHash", string.IsNullOrEmpty(refreshTokenHash) ? DBNull.Value : refreshTokenHash);
+                        command.Parameters.AddWithValue("@RefreshTokenExpiresAt", refreshTokenExpiresAt == null ? DBNull.Value : refreshTokenExpiresAt);
+                        command.Parameters.AddWithValue("@RefreshTokenRevokedAt", refreshTokenRevokedAt == null ? DBNull.Value : refreshTokenRevokedAt);
+
+                        rowsAffected = await command.ExecuteNonQueryAsync();
+                    }
+
+                    if (rowsAffected == 0)
+                    {
+                        await transaction.RollbackAsync();
+                        return false;
+                    }
+
+                    await clsAuditEntryDA.CreateAsync(connection, transaction, auditRows);
+
+                    await transaction.CommitAsync();
+                }
+            }
+
+            return true;
+        }
+
+        public static async Task<bool> UpdatePasswordAsync(
+            int? id,
+            string passwordHash,
+            string? refreshTokenHash,
+            DateTimeOffset? refreshTokenExpiresAt,
+            DateTimeOffset? refreshTokenRevokedAt,
+            IReadOnlyList<AuditRow> auditRows
+        )
+        {
+            if (!id.HasValue || string.IsNullOrEmpty(passwordHash))
+                return false;
+
+            int rowsAffected = 0;
+
+            using (SqlConnection connection = new SqlConnection(clsDataAccessSettings.ConnectionString))
+            {
+                await connection.OpenAsync();
+
+                using (SqlTransaction transaction = (SqlTransaction)await connection.BeginTransactionAsync())
+                {
+                    string query = @"UPDATE [dbo].[Users]
+                        SET [PasswordHash] = @PasswordHash
+                            ,[RefreshTokenHash] = @RefreshTokenHash
+                            ,[RefreshTokenExpiresAt] = @RefreshTokenExpiresAt
+                            ,[RefreshTokenRevokedAt] = @RefreshTokenRevokedAt
+                        WHERE UserID = @UserID";
+
+                    using (SqlCommand command = new SqlCommand(query, connection, transaction))
+                    {
+                        command.Parameters.AddWithValue("@UserID", id);
+                        command.Parameters.AddWithValue("@PasswordHash", passwordHash);
                         command.Parameters.AddWithValue("@RefreshTokenHash", string.IsNullOrEmpty(refreshTokenHash) ? DBNull.Value : refreshTokenHash);
                         command.Parameters.AddWithValue("@RefreshTokenExpiresAt", refreshTokenExpiresAt == null ? DBNull.Value : refreshTokenExpiresAt);
                         command.Parameters.AddWithValue("@RefreshTokenRevokedAt", refreshTokenRevokedAt == null ? DBNull.Value : refreshTokenRevokedAt);

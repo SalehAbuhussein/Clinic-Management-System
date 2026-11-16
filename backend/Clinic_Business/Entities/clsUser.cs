@@ -203,6 +203,11 @@ namespace Clinic_Business.Entities
             return clsUserDA.UpdateSessionAsync(UserID, RefreshTokenHash, RefreshTokenExpiresAt, RefreshTokenRevokedAt, auditRows ?? []);
         }
 
+        public Task<bool> UpdatePasswordAsync(IReadOnlyList<AuditRow>? auditRows = null)
+        {
+            return clsUserDA.UpdatePasswordAsync(UserID, PasswordHash, RefreshTokenHash, RefreshTokenExpiresAt, RefreshTokenRevokedAt, auditRows ?? []);
+        }
+
         private bool _HasCredintals() => !string.IsNullOrEmpty(PasswordHash) && !string.IsNullOrEmpty(Email);
 
         public record UserItem(int Id, string Fullname, string Email, string Role, bool Active, string? ProfileImage);
