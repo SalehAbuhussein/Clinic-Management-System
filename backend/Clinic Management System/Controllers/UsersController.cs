@@ -108,11 +108,17 @@ namespace Clinic_Management_System.Controllers
             if (previousRole == "Doctor" && updatedUserDTO.Role is not null && updatedUserDTO.Role != previousRole)
                 return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "Delete them from the Doctors screen before changing their role.");
 
+            int? adminId = CurrentUserId();
+
+            bool isEditingOwnAccount = adminId == id;
+            bool wouldLoseAccess = updatedUserDTO.Active == false || (updatedUserDTO.Role is not null && updatedUserDTO.Role != previousRole);
+
+            if (isEditingOwnAccount && wouldLoseAccess)
+                return Problem(statusCode: StatusCodes.Status422UnprocessableEntity, detail: "You cannot deactivate your own account or change your own role.");
+
             user.Email = updatedUserDTO.Email;
             user.Role = updatedUserDTO.Role ?? user.Role;
             user.Active = updatedUserDTO.Active ?? user.Active;
-
-            int? adminId = CurrentUserId();
 
             if (await user.UpdateAsync(_AuditRowsFor(user, adminId, previousRole, previousActive)))
             {
