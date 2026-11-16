@@ -16,16 +16,24 @@ namespace Clinic_Business.Entities
         public clsVisit? VisitInfo { get; set; }
         public DateTimeOffset StartAt { get; set; }
         public DateTimeOffset EndAt { get; set; }
+        public enum enStatus
+        {
+            Scheduled = 0,
+            Attended = 1,
+            NotAttended = 2,
+            Cancelled = 3,
+        }
+
         public byte Status { get; set; }
         public string StatusText
         {
             get
             {
-                switch (Status)
+                switch ((enStatus)Status)
                 {
-                    case 1: return "Attended";
-                    case 2: return "Not attended";
-                    case 3: return "Cancelled";
+                    case enStatus.Attended: return "Attended";
+                    case enStatus.NotAttended: return "Not attended";
+                    case enStatus.Cancelled: return "Cancelled";
                     default: return "Scheduled";
                 }
             }

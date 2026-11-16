@@ -201,7 +201,7 @@ namespace Clinic_Management_System.Controllers
             newAppointment.PatientID = appointmentDTO.PatientID;
             newAppointment.StartAt = appointmentDTO.StartAt;
             newAppointment.EndAt = appointmentDTO.EndAt;
-            newAppointment.Status = appointmentDTO.Status;
+            newAppointment.Status = (byte)clsAppointment.enStatus.Scheduled;
             newAppointment.Notes = appointmentDTO.Notes;
 
             if (int.TryParse(userId, out int parsedUserID))
