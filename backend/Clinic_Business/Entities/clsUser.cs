@@ -194,6 +194,15 @@ namespace Clinic_Business.Entities
             return await _UpdateUserAsync(auditRows ?? []);
         }
 
+        /// <summary>
+        /// Records a sign in, a rotation or a sign out, touching nothing but the
+        /// refresh-token columns.
+        /// </summary>
+        public Task<bool> UpdateSessionAsync(IReadOnlyList<AuditRow>? auditRows = null)
+        {
+            return clsUserDA.UpdateSessionAsync(UserID, RefreshTokenHash, RefreshTokenExpiresAt, RefreshTokenRevokedAt, auditRows ?? []);
+        }
+
         private bool _HasCredintals() => !string.IsNullOrEmpty(PasswordHash) && !string.IsNullOrEmpty(Email);
 
         public record UserItem(int Id, string Fullname, string Email, string Role, bool Active, string? ProfileImage);

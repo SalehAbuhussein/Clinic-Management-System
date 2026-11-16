@@ -80,7 +80,7 @@ namespace Clinic_Management_System.Controllers
 
             TokenPair tokens = _tokenService.IssueFor(user);
 
-            if (await user.UpdateAsync([new AuditRow(user.UserID, AuditAction.LoginSucceeded, null, null)]))
+            if (await user.UpdateSessionAsync([new AuditRow(user.UserID, AuditAction.LoginSucceeded, null, null)]))
             {
                 // Step 10: Return the serialized JWT token to the client.
                 // The client will send this token with future requests.
@@ -143,7 +143,7 @@ namespace Clinic_Management_System.Controllers
             // Rotation: the old refresh token is replaced, not reused.
             TokenPair tokens = _tokenService.IssueFor(user);
 
-            if (await user.UpdateAsync())
+            if (await user.UpdateSessionAsync())
                 return Ok(new TokenResponse
                 {
                     AccessToken = tokens.AccessToken,
@@ -174,7 +174,7 @@ namespace Clinic_Management_System.Controllers
 
             user.RefreshTokenRevokedAt = DateTimeOffset.UtcNow;
 
-            if (!await user.UpdateAsync())
+            if (!await user.UpdateSessionAsync())
                 return NoContent();
 
             return NoContent();
