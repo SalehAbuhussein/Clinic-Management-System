@@ -76,7 +76,7 @@ namespace Clinic_DataAccess
                 WHERE A.DoctorID = @DoctorID
                 AND A.StartAt >= @StartAt
                 AND A.EndAt < @EndAt
-                AND A.Status NOT IN (1, 2, 3)";
+                AND A.Status IN (0, 1)";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
@@ -231,7 +231,7 @@ namespace Clinic_DataAccess
                 WHERE A.DoctorID = @DoctorID
                 AND A.StartAt >= @StartAt
                 AND A.EndAt < @EndAt
-                AND A.Status NOT IN (1, 2, 3)
+                AND A.Status IN (0, 1)
                 ORDER BY A.StartAt, A.AppointmentID
                 OFFSET (@PageNumber - 1) * @PageSize ROWS
                 FETCH NEXT @PageSize ROWS ONLY;";
@@ -517,7 +517,7 @@ namespace Clinic_DataAccess
                 WHERE A.DoctorID = @DoctorID
                 AND A.StartAt < @EndAt
                 AND A.EndAt > @StartAt
-                AND A.Status NOT IN  (1, 2, 3)
+                AND A.Status IN (0, 1)
                 AND (@ExcludeAppointmentID IS NULL OR A.AppointmentID != @ExcludeAppointmentID);";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
@@ -549,7 +549,7 @@ namespace Clinic_DataAccess
                 WHERE A.PatientID = @PatientID
                 AND A.StartAt < @EndAt
                 AND A.EndAt > @StartAt
-                AND A.Status NOT IN  (1, 2, 3)
+                AND A.Status IN (0, 1)
                 AND (@ExcludeAppointmentID IS NULL OR A.AppointmentID != @ExcludeAppointmentID);";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
