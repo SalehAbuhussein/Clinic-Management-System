@@ -401,14 +401,30 @@ namespace Clinic_DataAccess
                     ,[CreatedBy]
                     ,[StartAt]
                     ,[EndAt])
-                VALUES
-                    (@DoctorID
+                SELECT
+                     @DoctorID
                     ,@PatientID
                     ,@Status
                     ,@Notes
                     ,@CreatedBy
                     ,@StartAt
-                    ,@EndAt); SELECT SCOPE_IDENTITY();";
+                    ,@EndAt
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM [dbo].[Appointments] WITH (UPDLOCK, HOLDLOCK)
+                    WHERE DoctorID = @DoctorID
+                    AND StartAt < @EndAt
+                    AND EndAt > @StartAt
+                    AND Status IN (0, 1)
+                )
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM [dbo].[Appointments] WITH (UPDLOCK, HOLDLOCK)
+                    WHERE PatientID = @PatientID
+                    AND StartAt < @EndAt
+                    AND EndAt > @StartAt
+                    AND Status IN (0, 1)
+                ); SELECT SCOPE_IDENTITY();";
 
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {

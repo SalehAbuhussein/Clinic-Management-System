@@ -22,5 +22,6 @@ namespace Clinic_Business.Interfaces
         Task<bool> IsCancelledAsync(int? id);
         Task<bool> HasDoctorConflictAsync(int? doctorId, DateTimeOffset startAt, DateTimeOffset endAt, int? excludeAppointmentID = null);
         Task<bool> HasPatientConflictAsync(int patientId, DateTimeOffset startAt, DateTimeOffset endAt, int? excludeAppointmentID = null);
+        Task<PagedResult<clsAppointment.DoctorSchedule>> FindDoctorSchedulesAsync(int doctorId, DateTimeOffset from, DateTimeOffset to, int pageNumber, int pageSize);
     }
 }

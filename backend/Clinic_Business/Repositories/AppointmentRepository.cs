@@ -32,5 +32,8 @@ namespace Clinic_Business.Repositories
 
         public Task<bool> HasPatientConflictAsync(int patientId, DateTimeOffset startAt, DateTimeOffset endAt, int? excludeAppointmentID = null)
             => clsAppointment.HasPatientExistingAppointmentAsync(patientId, startAt, endAt, excludeAppointmentID);
+
+        public Task<PagedResult<clsAppointment.DoctorSchedule>> FindDoctorSchedulesAsync(int doctorId, DateTimeOffset from, DateTimeOffset to, int pageNumber, int pageSize)
+            => clsAppointment.FindDoctorSchedulesAsync(doctorId, from, to, pageNumber, pageSize);
     }
 }
