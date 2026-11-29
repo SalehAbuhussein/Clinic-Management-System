@@ -505,3 +505,8 @@ PRODUCT.md
 # Uploaded profile pictures: the folder is tracked, the contents are not
 backend/Clinic Management System/wwwroot/uploads/profiles/*
 !backend/Clinic Management System/wwwroot/uploads/profiles/.gitkeep
+
+backend/Clinic Management System/wwwroot/*.js
+backend/Clinic Management System/wwwroot/*.css
+backend/Clinic Management System/wwwroot/index.html
+backend/Clinic Management System/wwwroot/favicon.ico
