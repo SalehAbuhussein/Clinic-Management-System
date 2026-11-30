@@ -510,3 +510,6 @@ backend/Clinic Management System/wwwroot/*.js
 backend/Clinic Management System/wwwroot/*.css
 backend/Clinic Management System/wwwroot/index.html
 backend/Clinic Management System/wwwroot/favicon.ico
+
+# Database backups stay local
+*.bak
