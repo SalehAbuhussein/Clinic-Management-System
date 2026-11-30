@@ -18,6 +18,7 @@
 
 - [What it is](#-what-it-is)
 - [Architecture](#%EF%B8%8F-architecture)
+- [Screenshots](#-screenshots)
 - [The clinic's day](#-the-clinics-day)
 - [Features](#-features)
 - [Who can do what](#-who-can-do-what)
@@ -76,6 +77,36 @@ flowchart LR
 
 Every entity runs the same path. `clsXDA` reads rows, `clsX` maps and validates them, and
 `IXRepository` is the only thing a controller is allowed to inject.
+
+---
+
+## 📸 Screenshots
+
+| | |
+|---|---|
+| ![Sign in](docs/screenshots/login.png) | ![The appointments list](docs/screenshots/appointments.png) |
+| ![Stats](docs/screenshots/stats.png) | ![Visit records](docs/screenshots/visits.png) |
+| ![Patients](docs/screenshots/patients.png) | ![Doctors](docs/screenshots/doctors.png) |
+| ![Medicines](docs/screenshots/medicines.png) | ![Leave requests](docs/screenshots/leaves.png) |
+| ![User accounts](docs/screenshots/users.png) | ![The audit trail](docs/screenshots/audit.png) |
+
+<details>
+<summary><b>The API in Swagger</b> (15 groups, 73 endpoints)</summary>
+
+![Swagger](docs/screenshots/swagger.png)
+
+| | |
+|---|---|
+| ![Auth](docs/screenshots/swagger/auth.png) | ![Profile](docs/screenshots/swagger/profile.png) |
+| ![Users](docs/screenshots/swagger/users.png) | ![Audit](docs/screenshots/swagger/audit.png) |
+| ![People](docs/screenshots/swagger/people.png) | ![Doctors](docs/screenshots/swagger/doctors.png) |
+| ![Patients](docs/screenshots/swagger/patients.png) | ![Working days](docs/screenshots/swagger/working-days.png) |
+| ![Leaves](docs/screenshots/swagger/leaves.png) | ![Appointments](docs/screenshots/swagger/appointments.png) |
+| ![Visits](docs/screenshots/swagger/visits.png) | ![Diagnoses](docs/screenshots/swagger/diagnoses.png) |
+| ![Prescriptions](docs/screenshots/swagger/prescriptions.png) | ![Medicines](docs/screenshots/swagger/medicines.png) |
+| ![Stats](docs/screenshots/swagger/stats.png) | |
+
+</details>
 
 ---
 
